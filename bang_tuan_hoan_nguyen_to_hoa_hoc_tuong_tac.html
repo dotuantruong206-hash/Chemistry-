@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bảng tuần hoàn nguyên tố hóa học tương tác</title>
+<style>
+
+:root {
+  --bg1: #080808;
+  --bg2: #17130c;
+  --ink: #f5e7c2;
+  --card: #15120d;
+  --line: #c49a4a55;
+
+  --gold: #d4af65;
+  --gold-light: #ffe6a3;
+  --gold-dark: #80602a;
+
+  --metal: #574322;
+  --nonmetal: #492b35;
+  --noble: #24483b;
+
+  color-scheme: dark;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Segoe UI", system-ui, Arial, sans-serif;
+  color: var(--ink);
+
+  background:
+    radial-gradient(ellipse at 15% 10%, #6b4c1d30, transparent 40%),
+    radial-gradient(ellipse at 85% 85%, #a67c3525, transparent 45%),
+    linear-gradient(120deg, #050505, #17130c, #090909, #211807);
+
+  background-size: 200% 200%;
+  animation: goldBackground 14s ease infinite;
+  overflow-x: hidden;
+}
+
+@keyframes goldBackground {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Hiệu ứng ánh sáng trang trí */
+
+.fl {
+  position: fixed;
+  font-size: 26px;
+  opacity: .13;
+  filter: sepia(1);
+  pointer-events: none;
+  animation: float linear infinite;
+  z-index: 0;
+}
+
+@keyframes float {
+  from {
+    transform: translateY(105vh) rotate(0);
+  }
+  to {
+    transform: translateY(-15vh) rotate(360deg);
+  }
+}
+
+/* Tiêu đề vàng kim */
+
+h1 {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  margin: 22px 10px 8px;
+  font-size: clamp(22px, 4vw, 40px);
+  letter-spacing: 2px;
+  font-weight: 900;
+
+  background: linear-gradient(
+    100deg,
+    #80602a,
+    #f5d78e,
+    #fff3ce,
+    #b68b42,
+    #fff0b8,
+    #80602a
+  );
+
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+
+  animation: goldShine 7s linear infinite;
+
+  filter: drop-shadow(0 0 12px #c49a4a55);
+}
+
+@keyframes goldShine {
+  to {
+    background-position: 300% 0;
+  }
+}
+
+.sub {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  margin: 0 10px 12px;
+  color: #d6c49d;
+  opacity: .85;
+}
+
+.sub b {
+  display: inline-block;
+  animation: wob 2s ease-in-out infinite;
+}
+
+@keyframes wob {
+  50% {
+    transform: rotate(20deg) scale(1.3);
+  }
+}
+
+/* Chú thích phân loại */
+
+.legend {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 12px 0;
+  font-weight: 600;
+  color: #e8d6ad;
+}
+
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend i {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  display: inline-block;
+  border: 1px solid #e3bd70aa;
+  box-shadow: 0 0 10px #d4af6544;
+}
+
+/* Khu vực bảng tuần hoàn */
+
+.wrap {
+  position: relative;
+  z-index: 1;
+  overflow-x: auto;
+  padding: 30px 20px 40px;
+}
+
+#grid {
+  display: grid;
+  grid-template-columns: 72px repeat(18, minmax(52px, 1fr));
+  grid-template-rows: auto repeat(7, auto) 14px repeat(2, auto);
+  gap: 4px;
+  min-width: 1070px;
+  max-width: 1370px;
+  margin: 0 auto;
+}
+
+/* Các ô nguyên tố */
+
+.el {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  aspect-ratio: 1 / 1.05;
+  border-radius: 8px;
+  padding: 3px;
+
+  color: #f9e9c7;
+  text-align: center;
+  cursor: pointer;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  border: 1px solid #c49a4a88;
+
+  background: linear-gradient(
+    145deg,
+    #292116,
+    #110e09,
+    #302414
+  );
+
+  box-shadow:
+    inset 0 1px 1px #fff2,
+    inset 0 -2px 5px #0008,
+    0 2px 8px #0008;
+
+  transition:
+    transform .3s cubic-bezier(.3, 1.5, .5, 1),
+    box-shadow .3s,
+    border-color .3s,
+    filter .3s;
+
+  animation: pop .5s backwards;
+  user-select: none;
+}
+
+/* Ánh sáng kim loại chạy trên ô */
+
+.el::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    #fff3 45%,
+    #f5d78e44 50%,
+    transparent 75%
+  );
+
+  background-size: 250% 100%;
+  background-position: 150% 0;
+  transition: background-position .65s;
+}
+
+/* Ba nhóm màu nguyên tố */
+
+.k {
+  background: linear-gradient(145deg, #70552c, #302414, #17120a);
+  border-color: #c49a4a99;
+}
+
+.p {
+  background: linear-gradient(145deg, #633b49, #321c27, #180e13);
+  border-color: #c77c91aa;
+}
+
+.g {
+  background: linear-gradient(145deg, #35604d, #193c30, #0c1e17);
+  border-color: #83c6a0aa;
+}
+
+/* Ánh sáng khi tương tác */
+
+.el:hover,
+.el:focus-visible {
+  transform: scale(1.65) translateY(-3px);
+  z-index: 30;
+
+  border-color: #ffe6a3;
+
+  box-shadow:
+    0 0 8px #f5d78e,
+    0 0 20px #d4af6588,
+    0 0 40px #c49a4a55,
+    inset 0 0 12px #f5d78e33;
+
+  filter: brightness(1.3);
+  outline: none;
+}
+
+.el:hover::before,
+.el:focus-visible::before {
+  background-position: -100% 0;
+}
+
+/* Chữ bên trong nguyên tố */
+
+.el .z {
+  font-size: 9px;
+  text-align: left;
+  line-height: 1;
+  color: #e5c98d;
+}
+
+.el .s {
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1;
+  color: #fff0c9;
+  text-shadow: 0 0 8px #f5d78e55;
+}
+
+.el .n {
+  font-size: 7.5px;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  color: #e5d2aa;
+}
+
+.el .m {
+  font-size: 8px;
+  line-height: 1;
+  color: #d4af65;
+}
+
+/* Hiệu ứng xuất hiện */
+
+@keyframes pop {
+  from {
+    transform: scale(0) rotate(-90deg);
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Họ Lantan và Actini */
+
+.ph {
+  border-radius: 7px;
+  background: linear-gradient(135deg, #6b512a, #292013);
+  border: 1px dashed #e1bc70;
+  color: #ffe6a3;
+
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.1;
+  padding: 2px;
+
+  box-shadow: 0 0 10px #d4af6522;
+}
+
+/* Nhãn nhóm và chu kì */
+
+.gh {
+  text-align: center;
+  font-weight: 800;
+  font-size: 14px;
+  color: #e4c17b;
+  align-self: end;
+  border-bottom: 1px solid #c49a4a88;
+  animation: pop .5s backwards;
+  text-shadow: 0 0 8px #d4af6555;
+}
+
+/* Popup chi tiết nguyên tố */
+
+.ov {
+  position: fixed;
+  inset: 0;
+  background: #000d;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.ov.on {
+  display: flex;
+}
+
+.box {
+  position: relative;
+
+  background:
+    radial-gradient(ellipse at top right, #80602a22, transparent 55%),
+    linear-gradient(145deg, #211b10, #100e0a);
+
+  color: #f5e7c2;
+  border: 1px solid #c49a4a99;
+
+  width: min(860px, 100%);
+  max-height: 92vh;
+  overflow: auto;
+  border-radius: 20px;
+  padding: 20px;
+
+  box-shadow:
+    0 0 20px #c49a4a33,
+    0 0 60px #000a,
+    inset 0 0 20px #d4af6510;
+
+  animation: mod .35s cubic-bezier(.3, 1.5, .5, 1);
+}
+
+@keyframes mod {
+  from {
+    transform: scale(.3) translateY(60px);
+    opacity: 0;
+  }
+}
+
+/* Nút đóng */
+
+.x {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+
+  border: 1px solid #f5d78e;
+  background: linear-gradient(135deg, #a67c35, #493419);
+  color: #fff2ce;
+
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 18px;
+  cursor: pointer;
+
+  transition: .3s;
+}
+
+.x:hover {
+  transform: rotate(90deg) scale(1.1);
+  box-shadow: 0 0 15px #f5d78e;
+}
+
+.top {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Ảnh nguyên tố */
+
+.element-image {
+  margin: 14px 0;
+  padding: 12px;
+  border-radius: 14px;
+
+  background: #c49a4a12;
+  border: 1px solid #c49a4a55;
+
+  text-align: center;
+  min-height: 70px;
+}
+
+.element-image img {
+  display: block;
+  max-width: min(100%, 520px);
+  max-height: 300px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  margin: 0 auto 8px;
+  border-radius: 10px;
+  box-shadow: 0 0 20px #c49a4a33;
+}
+
+.element-image small {
+  display: block;
+  opacity: .75;
+  margin-top: 5px;
+}
+
+.element-image a {
+  color: #f5d78e;
+  font-weight: 600;
+}
+
+/* Nguyên tố nổi bật trong popup */
+
+.big {
+  width: 130px;
+  height: 140px;
+  border-radius: 14px;
+
+  color: #fff0c9;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid #e3bd70;
+  box-shadow: 0 0 22px #d4af6544;
+
+  animation: wob2 3s ease-in-out infinite;
+}
+
+@keyframes wob2 {
+  50% {
+    transform: rotate(4deg) scale(1.05);
+  }
+}
+
+.big b {
+  font-size: 56px;
+  line-height: 1;
+}
+
+.big small {
+  font-size: 13px;
+}
+
+.bohr {
+  width: 170px;
+  height: 170px;
+}
+
+.orb {
+  transform-box: view-box;
+  transform-origin: 100px 100px;
+  animation: spin linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Thông tin chi tiết */
+
+.ti h2 {
+  margin: 0 0 4px;
+  font-size: 28px;
+  color: #f5d78e;
+}
+
+.tag {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 99px;
+
+  background: #c49a4a18;
+  border: 1px solid #c49a4a66;
+
+  color: #f5d78e;
+  margin: 2px 4px 2px 0;
+  font-size: 13px;
+}
+
+.cfg {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+
+  background: #c49a4a12;
+  border: 1px solid #c49a4a66;
+
+  color: #ffe6a3;
+  font-size: 17px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.c {
+  padding: 12px 14px;
+  border-radius: 14px;
+
+  background: linear-gradient(145deg, #302719, #19140d);
+  border: 1px solid #c49a4a55;
+
+  box-shadow: inset 0 0 12px #c49a4a0c;
+  animation: pop .5s backwards;
+}
+
+.c h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: #f5d78e;
+}
+
+.c p {
+  margin: 0;
+  line-height: 1.45;
+  color: #e8dcc2;
+}
+
+/* Thanh cuộn cao cấp */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #a67c35 #17130c;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #100e0a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(#f5d78e, #80602a);
+  border-radius: 20px;
+}
+
+/* Điện thoại */
+
+@media (max-width: 600px) {
+  h1 {
+    letter-spacing: 1px;
+  }
+
+  .wrap {
+    padding: 24px 10px 35px;
+  }
+
+  .el:hover,
+  .el:focus-visible {
+    transform: scale(1.35);
+  }
+
+  .box {
+    padding: 16px;
+    border-radius: 16px;
+  }
+}
+
+/* Tôn trọng cài đặt giảm chuyển động */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+</style>
+</head>
+<body>
+<h1>BẢNG TUẦN HOÀN NGUYÊN TỐ HÓA HỌC</h1>
+<p class="sub"><b></b> Rê chuột vào ô để phóng to · bấm vào để khám phá nguyên tố <b></b></p>
+<div class="legend"><span><i class="k"></i>Kim loại</span><span><i class="p"></i>Phi kim</span><span><i class="g"></i>Khí hiếm</span></div>
+<div class="wrap"><div id="grid"></div></div>
+<div class="ov" id="ov"><div class="box" id="box"></div></div>
+<script>
+const N="Hydrogen,Helium,Lithium,Beryllium,Boron,Carbon,Nitrogen,Oxygen,Fluorine,Neon,Sodium,Magnesium,Aluminium,Silicon,Phosphorus,Sulfur,Chlorine,Argon,Potassium,Calcium,Scandium,Titanium,Vanadium,Chromium,Manganese,Iron,Cobalt,Nickel,Copper,Zinc,Gallium,Germanium,Arsenic,Selenium,Bromine,Krypton,Rubidium,Strontium,Yttrium,Zirconium,Niobium,Molybdenum,Technetium,Ruthenium,Rhodium,Palladium,Silver,Cadmium,Indium,Tin,Antimony,Tellurium,Iodine,Xenon,Caesium,Barium,Lanthanum,Cerium,Praseodymium,Neodymium,Promethium,Samarium,Europium,Gadolinium,Terbium,Dysprosium,Holmium,Erbium,Thulium,Ytterbium,Lutetium,Hafnium,Tantalum,Tungsten,Rhenium,Osmium,Iridium,Platinum,Gold,Mercury,Thallium,Lead,Bismuth,Polonium,Astatine,Radon,Francium,Radium,Actinium,Thorium,Protactinium,Uranium,Neptunium,Plutonium,Americium,Curium,Berkelium,Californium,Einsteinium,Fermium,Mendelevium,Nobelium,Lawrencium,Rutherfordium,Dubnium,Seaborgium,Bohrium,Hassium,Meitnerium,Darmstadtium,Roentgenium,Copernicium,Nihonium,Flerovium,Moscovium,Livermorium,Tennessine,Oganesson".split(',');
+const S="H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og".split(' ');
+const M="1,4,7,9,11,12,14,16,19,20,23,24,27,28,31,32,35.5,40,39,40,45,48,51,52,55,56,59,59,64,65,70,73,75,79,80,84,85,88,89,91,93,96,99,101,103,106,108,112,115,119,122,128,127,131,133,137,139,140,141,144,147,150,152,157,159,163,165,167,169,173,175,179,181,184,186,190,192,195,197,201,204,207,209,209,210,222,223,226,227,232,231,238,237,244,243,247,247,251,252,257,258,259,262,267,268,271,272,270,276,281,280,285,286,289,289,293,293,295".split(',');
+const NM=new Set("H B C N O F Si P S Cl As Se Br Te I At".split(' ')),NG=new Set("He Ne Ar Kr Xe Rn Og".split(' '));
+const CAT={k:'Kim loại',p:'Phi kim',g:'Khí hiếm'};
+/** @type {(s: string) => 'g'|'p'|'k'} */
+const cat=s=>NG.has(s)?'g':NM.has(s)?'p':'k';
+/** @param {number} z */
+function pos(z){if(z==1)return[1,1];if(z==2)return[1,18];if(z<=4)return[2,z-2];if(z<=10)return[2,z+8];if(z<=12)return[3,z-10];if(z<=18)return[3,z];if(z<=36)return[4,z-18];if(z<=54)return[5,z-36];if(z<=56)return[6,z-54];if(z<=71)return[9,z-54];if(z<=86)return[6,z-68];if(z<=88)return[7,z-86];if(z<=103)return[10,z-86];return[7,z-100]}
+const ORD="1s 2s 2p 3s 3p 4s 3d 4p 5s 4d 5p 6s 4f 5d 6p 7s 5f 6d 7p".split(' ');
+const CAPS={s:2,p:6,d:10,f:14};
+const EXC={Cr:{'4s':1,'3d':5},Cu:{'4s':1,'3d':10},Nb:{'5s':1,'4d':4},Mo:{'5s':1,'4d':5},Ru:{'5s':1,'4d':7},Rh:{'5s':1,'4d':8},Pd:{'5s':0,'4d':10},Ag:{'5s':1,'4d':10},La:{'4f':0,'5d':1},Ce:{'4f':1,'5d':1},Gd:{'4f':7,'5d':1},Pt:{'6s':1,'5d':9},Au:{'6s':1,'5d':10},Ac:{'5f':0,'6d':1},Th:{'5f':0,'6d':2},Pa:{'5f':2,'6d':1},U:{'5f':3,'6d':1},Np:{'5f':4,'6d':1},Cm:{'5f':7,'6d':1}};
+/** @param {number} z @param {string} sym */
+function config(z,sym){let left=z,c={};for(const o of ORD){const t=Math.min(left,CAPS[o[1]]);c[o]=t;left-=t;if(!left)break}
+ Object.assign(c,EXC[sym]||{});
+ const sh=[];for(const o in c)sh[+o[0]-1]=(sh[+o[0]-1]||0)+c[o];
+ const cores=[[86,'Rn','6p'],[54,'Xe','5p'],[36,'Kr','4p'],[18,'Ar','3p'],[10,'Ne','2p'],[2,'He','1s']];
+ const core=cores.find(x=>x[0]<z);let list=core?ORD.slice(ORD.indexOf(core[2])+1):ORD;
+ list=list.filter(o=>c[o]).sort((a,b)=>(a[0]*10+'spdf'.indexOf(a[1]))-(b[0]*10+'spdf'.indexOf(b[1])));
+ return{sh:sh.map(v=>v||0),txt:(core?`[${core[1]}] `:'')+list.map(o=>`${o}<sup>${c[o]}</sup>`).join(' ')}}
+/* [đồng vị, nguồn gốc, người tìm ra, ứng dụng, tương tác thú vị] */
+const D={
+H:["¹H 99,98% · ²H (đơteri) 0,02% · ³H (triti) vết, phóng xạ","Hình thành ngay sau Vụ Nổ Lớn; nhiều nhất vũ trụ","Henry Cavendish, 1766","Nhiên liệu tên lửa, pin nhiên liệu, sản xuất NH₃ làm phân bón","H₂ + O₂ cháy tạo nước; trộn đúng tỉ lệ thì nổ ‘pop’ đặc trưng"],
+He:["⁴He ≈ 100% · ³He vết","Từ Vụ Nổ Lớn và phân rã α trong lòng đất","Janssen & Lockyer (quang phổ Mặt Trời) 1868; Ramsay phân lập 1895","Bơm khinh khí cầu, làm lạnh máy MRI","Trơ hoàn toàn, không tạo hợp chất bền; hít vào làm giọng cao vút"],
+Li:["⁷Li 92,4% · ⁶Li 7,6%","Từ Vụ Nổ Lớn; có trong quặng spodumen, nước muối","Johan Arfwedson, 1817","Pin sạc điện thoại, xe điện; thuốc ổn định tâm trạng","Kim loại nhẹ nhất, nổi trên dầu; đốt cho ngọn lửa đỏ thắm"],
+C:["¹²C 98,9% · ¹³C 1,1% · ¹⁴C vết (định tuổi cổ vật)","Tạo ra trong lòng các ngôi sao","Biết từ thời cổ đại","Nền tảng sự sống, nhiên liệu, thép, bút chì","Kim cương và than chì cùng là C nhưng cứng–mềm khác hẳn nhau"],
+N:["¹⁴N 99,64% · ¹⁵N 0,36%","Chiếm 78% khí quyển","Daniel Rutherford, 1772","Phân đạm, amoniac, nitơ lỏng bảo quản lạnh","Nitơ lỏng (−196 °C) làm bông hoa giòn như thuỷ tinh"],
+O:["¹⁶O 99,76% · ¹⁷O 0,04% · ¹⁸O 0,20%","Do thực vật, tảo quang hợp; 21% khí quyển","Scheele 1771 và Priestley 1774","Hô hấp, luyện thép, y tế","Dạng O₃ (ozon) chắn tia cực tím; oxi lỏng bị nam châm hút"],
+F:["¹⁹F 100%","Từ khoáng fluorit CaF₂","Henri Moissan, 1886","Kem đánh răng chống sâu răng, chảo chống dính","Chất oxi hoá mạnh nhất, có thể khiến cả nước bốc cháy"],
+Na:["²³Na 100%","Muối ăn NaCl, nước biển","Humphry Davy, 1807","Muối ăn, xà phòng, đèn đường vàng","Thả vào nước: chạy vòng vòng, bốc cháy vàng, đôi khi nổ"],
+Al:["²⁷Al 100%","Quặng bauxite","Ørsted 1825, Wöhler 1827","Lon nước, máy bay, dây điện, giấy bạc","Al + Fe₂O₃ (nhiệt nhôm) tạo sắt nóng chảy, dùng hàn đường ray"],
+Si:["²⁸Si 92,2% · ²⁹Si 4,7% · ³⁰Si 3,1%","Cát, thạch anh SiO₂; 28% vỏ Trái Đất","Berzelius, 1824","Chip máy tính, pin mặt trời, thuỷ tinh","Cát được luyện thành silic siêu tinh khiết để làm chip"],
+S:["³²S 95% · ³⁴S 4,2% · ³³S 0,75%","Mỏ lưu huỳnh gần núi lửa","Biết từ cổ đại; Lavoisier xác nhận 1777","Axit H₂SO₄, lưu hoá cao su, thuốc súng","Cháy ngọn lửa xanh ra SO₂; H₂S có mùi trứng thối"],
+Cl:["³⁵Cl 75,8% · ³⁷Cl 24,2%","Muối mỏ, nước biển","Scheele 1774; Davy xác định 1810","Khử trùng nước, nhựa PVC, thuốc tẩy","Na (nổ) + Cl₂ (độc) → NaCl, muối ăn an toàn"],
+K:["³⁹K 93,3% · ⁴¹K 6,7% · ⁴⁰K 0,012% (phóng xạ)","Khoáng sylvite, tro thực vật","Humphry Davy, 1807","Phân kali, dẫn truyền thần kinh, có nhiều trong chuối","Phản ứng với nước còn dữ dội hơn Na, ngọn lửa màu tím"],
+Ca:["⁴⁰Ca 96,9% · ⁴⁴Ca 2,1%","Đá vôi, thạch cao","Humphry Davy, 1808","Xương, răng, xi măng, vôi","CaO + H₂O toả nhiệt đủ làm chín trứng"],
+Fe:["⁵⁶Fe 91,8% · ⁵⁴Fe 5,8% · ⁵⁷Fe 2,1%","Quặng hematit, magnetit; tạo trong sao lớn","Biết từ thời cổ đại (Thời đại đồ sắt)","Thép, xây dựng, hemoglobin vận chuyển O₂","Bột sắt cháy toé sáng; sắt + nước + oxi → gỉ Fe₂O₃"],
+Cu:["⁶³Cu 69,2% · ⁶⁵Cu 30,8%","Quặng chalcopyrit, đồng tự nhiên","Biết từ ~9000 TCN","Dây điện, ống nước, tiền xu","Cu + HNO₃ đặc ra khí nâu NO₂; mái đồng lên gỉ xanh lục"],
+Ag:["¹⁰⁷Ag 51,8% · ¹⁰⁹Ag 48,2%","Quặng argentit, thường đi cùng chì","Biết từ thời cổ đại","Trang sức, gương, kháng khuẩn","AgNO₃ + Cl⁻ → kết tủa trắng AgCl, gặp ánh sáng sẽ sẫm lại (phim ảnh)"],
+I:["¹²⁷I 100% · ¹³¹I phóng xạ (điều trị tuyến giáp)","Rong biển, nước biển","Bernard Courtois, 1811","Muối iot, thuốc sát trùng","Iot + hồ tinh bột → màu xanh tím; đun nóng thăng hoa ra hơi tím"],
+Au:["¹⁹⁷Au 100%","Hình thành từ va chạm sao neutron","Biết từ thời cổ đại","Trang sức, điện tử, dự trữ giá trị","Chỉ tan trong nước cường toan (HCl + HNO₃)"],
+Hg:["²⁰²Hg 29,9% · ²⁰⁰Hg 23,1% · ¹⁹⁹Hg 16,9%","Quặng chu sa HgS","Biết từ thời cổ đại","Nhiệt kế cũ, đèn huỳnh quang","Kim loại duy nhất lỏng ở nhiệt độ phòng; hoà tan vàng thành hỗn hống"],
+U:["²³⁸U 99,27% · ²³⁵U 0,72% · ²³⁴U 0,005%","Quặng uraninit","Martin Klaproth, 1789","Nhiên liệu nhà máy điện hạt nhân","²³⁵U phân hạch giải phóng năng lượng khổng lồ"],
+Be:["Be-9 100% (Be-10 vết)","Khoáng beryl, ngọc lục bảo","Louis Vauquelin, 1798; Wöhler & Bussy tách 1828","Cửa sổ tia X, hợp kim đồng–berili, kính viễn vọng","Ngọc lục bảo là beryl lẫn crom; bụi berili rất độc"],
+B:["B-11 80,1% · B-10 19,9%","Khoáng borax, axit boric","Gay-Lussac & Thénard, Davy, 1808","Thuỷ tinh chịu nhiệt, thuốc tẩy, phân vi lượng","Borax nóng chảy tạo hạt màu đặc trưng với từng kim loại"],
+Ne:["Ne-20 90,5% · Ne-22 9,3% · Ne-21 0,27%","Tách từ không khí lỏng","Ramsay & Travers, 1898","Đèn neon quảng cáo, laser","Phóng điện cho ánh sáng đỏ cam rực, gần như không tạo hợp chất"],
+Mg:["Mg-24 79% · Mg-26 11% · Mg-25 10%","Dolomit, magnesit, nước biển","Joseph Black nhận ra 1755; Davy tách 1808","Hợp kim nhẹ, diệp lục, pháo hoa","Cháy sáng chói, thậm chí cháy trong CO₂ tạo MgO và C"],
+P:["P-31 100%","Quặng photphorit, apatit","Hennig Brand, 1669 (từ nước tiểu)","Phân lân, ATP và DNA, đầu que diêm","Photpho trắng tự bốc cháy trong không khí và phát sáng trong tối"],
+Ar:["Ar-40 99,6% · Ar-36 0,34% · Ar-38 0,06%","0,93% khí quyển, sinh từ phân rã K-40","Rayleigh & Ramsay, 1894","Khí bảo vệ khi hàn, bóng đèn sợi đốt","Tên gốc Hy Lạp nghĩa ‘lười biếng’ vì không phản ứng"],
+Sc:["Sc-45 100%","Vết trong khoáng thortveitit","Lars Nilson, 1879","Hợp kim nhôm–scandi cho máy bay, gậy bóng chày","Mendeleev đã dự đoán trước sự tồn tại của nó (ekabor)"],
+Ti:["Ti-48 73,7% · Ti-46 8,2% · Ti-47 7,4%","Quặng ilmenit, rutil","William Gregor, 1791","Khung máy bay, xương nhân tạo, sơn trắng TiO₂","Cấy ghép titan hoà hợp với xương; TiO₂ có trong kem chống nắng"],
+V:["V-51 99,75% · V-50 0,25%","Quặng vanadinit, patronit","del Río 1801; Sefström 1830","Thép dụng cụ, pin lưu trữ năng lượng","Muối vanadi đổi màu theo số oxi hoá: tím, lục, lam, vàng"],
+Cr:["Cr-52 83,8% · Cr-53 9,5% · Cr-50 4,3%","Quặng cromit","Louis Vauquelin, 1797","Mạ crom sáng bóng, thép không gỉ","K₂Cr₂O₇ màu da cam chuyển sang Cr³⁺ xanh lục khi bị khử"],
+Mn:["Mn-55 100%","Quặng pyrolusit MnO₂","Johan Gahn, 1774","Thép cứng, pin kiềm","KMnO₄ tím bị nhạt màu khi gặp chất khử"],
+Co:["Co-59 100% · Co-60 phóng xạ (xạ trị)","Quặng cobaltit","Georg Brandt, 1735","Pin Li-ion, hợp kim, men xanh gốm sứ","Muối cobalt tạo màu xanh lam đặc trưng của đồ gốm"],
+Ni:["Ni-58 68,1% · Ni-60 26,2% · Ni-62 3,6%","Quặng pentlandit, laterit","Axel Cronstedt, 1751","Thép không gỉ, đồng xu, pin","Niken làm xúc tác hiđro hoá dầu thực vật thành bơ thực vật"],
+Zn:["Zn-64 49,2% · Zn-66 27,7% · Zn-68 18,5%","Quặng sphalerit ZnS","Andreas Marggraf, 1746","Mạ chống gỉ, pin, đồng thau","Zn + HCl sủi bọt khí H₂; ZnO có trong kem chống nắng"],
+Ga:["Ga-69 60,1% · Ga-71 39,9%","Vết trong bauxit, quặng kẽm","Lecoq de Boisbaudran, 1875","Đèn LED, bán dẫn GaAs","Tan chảy ngay trong lòng bàn tay (29,8 °C)"],
+Ge:["Ge-74 36,3% · Ge-72 27,3% · Ge-70 20,5%","Vết trong quặng kẽm, than","Clemens Winkler, 1886","Sợi quang, bán dẫn đời đầu","Mendeleev dự đoán trước (ekasilic) với tính chất rất sát thực tế"],
+As:["As-75 100%","Quặng arsenopirit, realgar","Albertus Magnus, khoảng 1250","Bán dẫn GaAs, thuốc trừ sâu cũ","Thạch tín từng được gọi là ‘vua của các loại thuốc độc’"],
+Se:["Se-80 49,6% · Se-78 23,8% · Se-82 8,7%","Vết trong quặng đồng, lưu huỳnh","Berzelius, 1817","Vi chất cần thiết, pin quang điện, thuỷ tinh đỏ","Dẫn điện tốt hơn khi được chiếu sáng (quang dẫn)"],
+Br:["Br-79 50,7% · Br-81 49,3%","Nước biển, hồ muối","Antoine Balard, 1826","Chất chống cháy, phim ảnh (AgBr)","Phi kim duy nhất lỏng ở nhiệt độ phòng, hơi đỏ nâu"],
+Kr:["Kr-84 57% · Kr-86 17,3% · Kr-82 11,6%","Tách từ không khí lỏng","Ramsay & Travers, 1898","Đèn flash, laser","Từng dùng bước sóng của Kr-86 để định nghĩa mét"],
+Rb:["Rb-85 72,2% · Rb-87 27,8% (phóng xạ rất chậm)","Khoáng lepidolit","Bunsen & Kirchhoff, 1861","Đồng hồ nguyên tử, nghiên cứu","Cháy ngọn lửa đỏ tím; tên nghĩa là ‘đỏ thẫm’"],
+Sr:["Sr-88 82,6% · Sr-86 9,9% · Sr-87 7%","Khoáng celestin","Adair Crawford, 1790","Pháo hoa đỏ, màn hình CRT cũ","Muối stronti cháy cho ngọn lửa đỏ thắm trong pháo hoa"],
+Y:["Y-89 100%","Khoáng đất hiếm xenotime","Johan Gadolin, 1794","Đèn LED trắng, laser YAG, siêu dẫn","Đặt theo làng Ytterby (Thuỵ Điển), nơi còn đặt tên cho 3 nguyên tố khác"],
+Zr:["Zr-90 51,5% · Zr-94 17,4% · Zr-92 17,2%","Khoáng zircon","Martin Klaproth, 1789","Vỏ thanh nhiên liệu hạt nhân, trang sức zircon","Gần như không hấp thụ neutron nên dùng làm vỏ lò phản ứng"],
+Nb:["Nb-93 100%","Khoáng columbit","Charles Hatchett, 1801","Thép chịu lực, nam châm siêu dẫn MRI","Anot hoá niobi cho các màu cầu vồng rực rỡ"],
+Mo:["Mo-98 24,1% · Mo-96 16,7% · Mo-95 15,9%","Quặng molybdenit","Scheele 1778; Hjelm tách 1781","Thép chịu nhiệt, chất bôi trơn MoS₂","MoS₂ bôi trơn như than chì nhưng chịu được nhiệt độ rất cao"],
+Tc:["Tc-98 (4,2 triệu năm) · Tc-99 (211 nghìn năm), đều phóng xạ","Nhân tạo; vết trong quặng urani","Perrier & Segrè, 1937","Tc-99m dùng chụp chẩn đoán y học","Nguyên tố đầu tiên được tạo ra nhân tạo"],
+Ru:["Ru-102 31,6% · Ru-104 18,7% · Ru-101 17%","Quặng bạch kim","Karl Claus, 1844","Tiếp điểm điện, xúc tác","Đặt theo Ruthenia, tên Latin của nước Nga"],
+Rh:["Rh-103 100%","Quặng bạch kim, niken","William Wollaston, 1803","Bộ xúc tác ống xả ô tô, mạ trang sức","Một trong những kim loại quý đắt nhất thế giới"],
+Pd:["Pd-106 27,3% · Pd-108 26,5% · Pd-105 22,3%","Quặng bạch kim, niken","William Wollaston, 1802","Xúc tác ống xả ô tô, điện tử","Hấp thụ lượng khí H₂ gấp hàng trăm lần thể tích của nó"],
+Cd:["Cd-114 28,7% · Cd-112 24,1% · Cd-110 12,5%","Đi cùng quặng kẽm","Friedrich Stromeyer, 1817","Pin Ni–Cd, bột màu vàng cadimi","CdS cho màu vàng rực trong tranh; kim loại và hợp chất rất độc"],
+In:["In-115 95,7% (phóng xạ rất yếu) · In-113 4,3%","Đi cùng quặng kẽm","Reich & Richter, 1863","Màn hình cảm ứng (ITO), hàn nhiệt độ thấp","Uốn thanh indi nghe thấy ‘tiếng kêu’ như thiếc"],
+Sn:["Sn-120 32,6% · Sn-118 24,2% · Sn-116 14,5%","Quặng cassiterit SnO₂","Biết từ khoảng 3000 TCN","Mạ hộp thiếc, hàn, hợp kim đồng thanh","Ở nhiệt độ rất thấp thiếc có thể mục thành bột xám (‘bệnh dịch thiếc’)"],
+Sb:["Sb-121 57,2% · Sb-123 42,8%","Quặng stibnit Sb₂S₃","Biết từ thời cổ đại","Chất chống cháy, ắc quy, hợp kim chữ in","Người Ai Cập cổ dùng stibnit làm phấn kẻ mắt"],
+Te:["Te-130 34,1% · Te-128 31,7% · Te-126 18,8%","Vết trong quặng đồng, vàng","Franz Müller, 1782","Pin mặt trời CdTe, hợp kim","Nhiễm telua khiến hơi thở có mùi tỏi"],
+Xe:["Xe-132 26,9% · Xe-129 26,4% · Xe-131 21,2%","Tách từ không khí lỏng","Ramsay & Travers, 1898","Đèn pha xenon, động cơ ion tàu vũ trụ, gây mê","Khí hiếm đầu tiên tạo được hợp chất (XePtF₆, 1962)"],
+Cs:["Cs-133 100% · Cs-137 phóng xạ nhân tạo","Khoáng pollucit, lepidolit","Bunsen & Kirchhoff, 1861","Đồng hồ nguyên tử","1 giây được định nghĩa bằng dao động của Cs-133; phản ứng với nước cực mạnh"],
+Ba:["Ba-138 71,7% · Ba-137 11,2% · Ba-136 7,9%","Khoáng baryt, witherit","Scheele 1774; Davy tách 1808","Chụp X-quang dạ dày (BaSO₄), pháo hoa xanh lục","Muối bari cháy ngọn lửa xanh lục; BaSO₄ không tan nên uống vẫn an toàn"],
+La:["La-139 99,9% · La-138 0,09%","Khoáng monazit, bastnasit","Carl Mosander, 1839","Ống kính quang học, đá lửa bật lửa","Tên nghĩa ‘ẩn mình’ vì rất khó tách khỏi xeri"],
+Ce:["Ce-140 88,5% · Ce-142 11,1%","Khoáng monazit","Berzelius & Hisinger; Klaproth, 1803","Xúc tác ô tô, đánh bóng thuỷ tinh, đá lửa","Hợp kim xeri cọ xát là bắn tia lửa"],
+Pr:["Pr-141 100%","Khoáng monazit","Carl von Welsbach, 1885","Nam châm, kính hàn, men gốm vàng","Tên nghĩa ‘cặp song sinh xanh lá’; nhuộm kính màu lục vàng"],
+Nd:["Nd-142 27,2% · Nd-144 23,8% · Nd-146 17,2%","Khoáng monazit","Carl von Welsbach, 1885","Nam châm cực mạnh (tai nghe, tua-bin gió, xe điện)","Kính chứa Nd đổi màu tuỳ ánh sáng chiếu vào"],
+Pm:["Pm-145 (17,7 năm) · Pm-147 (2,6 năm), đều phóng xạ","Nhân tạo, vết cực nhỏ","Marinsky, Glendenin & Coryell, 1945","Pin hạt nhân nhỏ, sơn dạ quang","Đặt theo thần Prometheus lấy lửa; không có đồng vị bền"],
+Sm:["Sm-152 26,7% · Sm-154 22,7% · Sm-147 15%","Khoáng monazit, samarskit","Lecoq de Boisbaudran, 1879","Nam châm Sm–Co chịu nhiệt, hãm neutron","Tên lấy từ khoáng samarskit, gián tiếp theo tên một viên quan Nga"],
+Eu:["Eu-153 52,2% · Eu-151 47,8%","Khoáng monazit, bastnasit","Eugène Demarçay, 1901","Phốt pho đỏ–xanh trong màn hình, chống giả tiền euro","Tên theo châu Âu; phát quang trên tờ tiền euro thật"],
+Gd:["Gd-158 24,8% · Gd-160 21,9% · Gd-156 20,5%","Khoáng monazit, gadolinit","Jean de Marignac, 1880","Thuốc cản quang MRI","Từ tính thay đổi mạnh quanh nhiệt độ phòng, dùng cho làm lạnh từ"],
+Tb:["Tb-159 100%","Khoáng gadolinit, monazit","Carl Mosander, 1843","Phốt pho xanh lục cho màn hình, đèn tiết kiệm điện","Cũng được đặt theo làng Ytterby"],
+Dy:["Dy-164 28,2% · Dy-162 25,5% · Dy-163 24,9%","Khoáng monazit","Lecoq de Boisbaudran, 1886","Nam châm chịu nhiệt, thanh điều khiển","Tên nghĩa ‘khó lấy được’ vì rất khó tách"],
+Ho:["Ho-165 100%","Khoáng gadolinit, monazit","Per Cleve, 1878","Laser y tế tán sỏi, nam châm cực mạnh","Có mô men từ lớn nhất trong các nguyên tố"],
+Er:["Er-166 33,5% · Er-168 26,98% · Er-167 22,9%","Khoáng gadolinit","Carl Mosander, 1843","Khuếch đại tín hiệu sợi quang, kính màu hồng","Muối erbi có màu hồng; giúp tín hiệu internet đi xa"],
+Tm:["Tm-169 100%","Khoáng monazit","Per Cleve, 1879","Máy X-quang di động, laser","Hiếm nhất trong các nguyên tố đất hiếm tự nhiên"],
+Yb:["Yb-174 31,8% · Yb-172 21,8% · Yb-173 16,1%","Khoáng xenotime, monazit","Jean de Marignac, 1878","Đồng hồ nguyên tử quang học, laser sợi","Đồng hồ Yb cực kỳ chính xác; cũng đặt theo làng Ytterby"],
+Lu:["Lu-175 97,4% · Lu-176 2,6% (phóng xạ rất chậm)","Khoáng monazit","Urbain, Welsbach & James, 1907","Máy chụp PET, xúc tác dầu mỏ","Tên theo Lutetia, tên cổ của Paris"],
+Hf:["Hf-180 35,1% · Hf-178 27,3% · Hf-177 18,6%","Khoáng zircon","Coster & von Hevesy, 1923","Thanh điều khiển lò hạt nhân, chip","Tên theo Hafnia (Copenhagen); luôn đi chung với zirconi"],
+Ta:["Ta-181 99,99%","Khoáng columbit–tantalit","Anders Ekeberg, 1802","Tụ điện điện thoại, dụng cụ phẫu thuật","Trơ với cơ thể nên dùng cấy ghép xương"],
+W:["W-184 30,6% · W-186 28,6% · W-182 26,5%","Khoáng wolframit, scheelit","Anh em Elhuyar, 1783","Dây tóc bóng đèn, mũi khoan","Có nhiệt độ nóng chảy cao nhất trong các kim loại (3422 °C); ký hiệu W từ ‘wolfram’"],
+Re:["Re-187 62,6% (phóng xạ rất chậm) · Re-185 37,4%","Vết trong molybdenit","Noddack, Tacke & Berg, 1925","Động cơ phản lực chịu nhiệt","Nguyên tố bền được phát hiện sau cùng"],
+Os:["Os-192 41% · Os-190 26,4% · Os-189 16,1%","Quặng bạch kim","Smithson Tennant, 1803","Ngòi bút, tiếp điểm điện","Kim loại đặc nhất trong tự nhiên (khoảng 22,6 g/cm³)"],
+Ir:["Ir-193 62,7% · Ir-191 37,3%","Quặng bạch kim; lớp đá ranh giới K–Pg","Smithson Tennant, 1803","Bugi, nồi nấu tinh thể","Lớp iriđi trong đá cho thấy thiên thạch từng va vào Trái Đất thời khủng long"],
+Pt:["Pt-195 33,8% · Pt-194 32,9% · Pt-196 25,2%","Quặng bạch kim","Người Nam Mỹ cổ biết; Ulloa mô tả 1748","Trang sức, bộ xúc tác ô tô, thuốc cisplatin","Làm xúc tác nên có thể đốt cháy hỗn hợp H₂ + O₂ ngay ở nhiệt độ thường"],
+Tl:["Tl-205 70,5% · Tl-203 29,5%","Vết trong quặng chì, kẽm","William Crookes, 1861","Kính quang học, chụp tim (Tl-201)","Muối talli rất độc; ngọn lửa xanh lục"],
+Pb:["Pb-208 52,4% · Pb-206 24,1% · Pb-207 22,1%","Quặng galen PbS","Biết từ thời cổ đại","Ắc quy chì, tấm chắn tia X","Pb(NO₃)₂ + KI tạo ‘mưa vàng’ PbI₂ lấp lánh"],
+Bi:["Bi-209 ≈ 100% (phóng xạ cực chậm)","Quặng bismutinit","Biết từ thời trung cổ; Geoffroy phân biệt với chì 1753","Thuốc đau dạ dày, mỹ phẩm, hợp kim dễ nóng chảy","Tinh thể bismut mọc thành hình bậc thang óng ánh cầu vồng"],
+Po:["Po-209 (125 năm) · Po-210 (138 ngày), phóng xạ","Vết trong quặng urani","Marie & Pierre Curie, 1898","Bộ khử tĩnh điện, nguồn nhiệt tàu vũ trụ","Đặt theo Ba Lan, quê hương Marie Curie"],
+At:["At-210 (8,1 giờ) · At-211 (7,2 giờ), phóng xạ","Vết trong quặng urani","Corson, MacKenzie & Segrè, 1940","Thử nghiệm điều trị ung thư (At-211)","Một trong những nguyên tố tự nhiên hiếm nhất vỏ Trái Đất"],
+Rn:["Rn-222 (3,8 ngày), phóng xạ","Sinh ra từ phân rã radi trong đất đá","Friedrich Dorn, 1900","Nghiên cứu địa chất","Khí phóng xạ có thể tích tụ trong nhà, nên cần thông gió"],
+Fr:["Fr-223 (22 phút), phóng xạ","Vết trong quặng urani","Marguerite Perey, 1939","Chỉ dùng nghiên cứu","Tên theo nước Pháp; cả vỏ Trái Đất chỉ có chừng vài chục gam"],
+Ra:["Ra-226 (1600 năm), phóng xạ","Quặng urani (uraninit)","Marie & Pierre Curie, 1898","Từng dùng sơn dạ quang, xạ trị","Sơn đồng hồ chứa radi từng gây hại cho công nhân sơn"],
+Ac:["Ac-227 (21,8 năm), phóng xạ","Vết trong quặng urani","André Debierne, 1899","Nguồn neutron, nghiên cứu y học","Phát sáng xanh nhạt trong tối vì bức xạ"],
+Th:["Th-232 ≈ 100% (14 tỉ năm)","Khoáng monazit, thorit","Berzelius, 1828","Nhiên liệu hạt nhân tương lai, lưới đèn măng sông","Đặt theo thần sấm Thor; trong vỏ Trái Đất nhiều hơn urani"],
+Pa:["Pa-231 (32,8 nghìn năm)","Vết trong quặng urani","Hahn & Meitner, 1917","Chủ yếu nghiên cứu","Rất hiếm; tên nghĩa ‘mẹ của actini’"],
+Np:["Np-237 (2,1 triệu năm)","Nhân tạo trong lò hạt nhân","McMillan & Abelson, 1940","Dùng để chế tạo Pu-238","Nguyên tố siêu urani đầu tiên được tổng hợp"],
+Pu:["Pu-239 (24,1 nghìn năm) · Pu-238 (87,7 năm)","Nhân tạo trong lò hạt nhân","Seaborg, McMillan, Kennedy & Wahl, 1940–41","Vũ khí hạt nhân, pin hạt nhân tàu vũ trụ (Pu-238)","Pu-238 cấp điện cho tàu Voyager và xe Curiosity trong nhiều năm"],
+Am:["Am-241 (432 năm)","Nhân tạo trong lò hạt nhân","Seaborg, James, Morgan & Ghiorso, 1944–45","Đầu báo khói ion hoá","Nhiều chuông báo khói trong nhà chứa một lượng cực nhỏ Am-241"],
+Cm:["Cm-244 (18 năm) · Cm-247 (15,6 triệu năm)","Nhân tạo","Seaborg, James & Ghiorso, 1944","Nguồn điện tàu thăm dò, máy phân tích","Đặt theo Marie và Pierre Curie"],
+Bk:["Bk-247 (1380 năm)","Nhân tạo","Thompson, Ghiorso & Seaborg, 1949","Tổng hợp nguyên tố nặng hơn (như Ts)","Tên theo Berkeley, California"],
+Cf:["Cf-251 (898 năm) · Cf-252 (2,6 năm)","Nhân tạo","Thompson, Street, Ghiorso & Seaborg, 1950","Nguồn neutron dò vàng, dầu, hành lý","Cf-252 phát neutron mạnh dù chỉ vài microgram"],
+Es:["Es-252 (472 ngày) · Es-253 (20 ngày)","Nhân tạo; tìm thấy trong bụi vụ thử bom H","Ghiorso và cộng sự, 1952","Chỉ dùng nghiên cứu","Đặt theo Albert Einstein"],
+Fm:["Fm-257 (101 ngày)","Nhân tạo; từ vụ thử bom H","Ghiorso và cộng sự, 1952","Chỉ dùng nghiên cứu","Đặt theo Enrico Fermi"],
+Md:["Md-258 (51 ngày) · Md-260 (27,8 ngày)","Nhân tạo","Ghiorso, Harvey, Choppin, Thompson & Seaborg, 1955","Chỉ dùng nghiên cứu","Được tạo ra từng nguyên tử một; đặt theo Mendeleev"],
+No:["No-259 (58 phút)","Nhân tạo","Nhóm Dubna và Berkeley, 1958–66","Chỉ dùng nghiên cứu","Đặt theo Alfred Nobel"],
+Lr:["Lr-266 (khoảng 11 giờ)","Nhân tạo","Ghiorso và cộng sự, Berkeley, 1961","Chỉ dùng nghiên cứu","Nguyên tố cuối cùng của họ actini; đặt theo Ernest Lawrence"],
+Rf:["Rf-267 (bán rã khoảng 1 giờ)","Nhân tạo","Dubna (1964) và Berkeley (1969)","Chỉ dùng nghiên cứu","Đặt theo Ernest Rutherford"],
+Db:["Db-268 (khoảng 1 ngày)","Nhân tạo","Dubna và Berkeley, 1968–70","Chỉ dùng nghiên cứu","Đặt theo thành phố Dubna (Nga)"],
+Sg:["Sg-271 (vài phút)","Nhân tạo","Ghiorso và cộng sự, Berkeley, 1974","Chỉ dùng nghiên cứu","Nguyên tố đầu tiên được đặt tên khi người mang tên (Seaborg) còn sống"],
+Bh:["Bh-270 (khoảng 1 phút)","Nhân tạo","Armbruster & Münzenberg, GSI, 1981","Chỉ dùng nghiên cứu","Đặt theo Niels Bohr"],
+Hs:["Hs-270 (vài giây)","Nhân tạo","Armbruster & Münzenberg, GSI, 1984","Chỉ dùng nghiên cứu","Tên theo bang Hessen (Đức)"],
+Mt:["Mt-276 (dưới 1 giây)","Nhân tạo","Armbruster & Münzenberg, GSI, 1982","Chỉ dùng nghiên cứu","Đặt theo Lise Meitner"],
+Ds:["Ds-281 (khoảng 14 giây)","Nhân tạo","Hofmann và cộng sự, GSI, 1994","Chỉ dùng nghiên cứu","Tên theo thành phố Darmstadt (Đức)"],
+Rg:["Rg-280 (khoảng 4 giây)","Nhân tạo","Hofmann và cộng sự, GSI, 1994","Chỉ dùng nghiên cứu","Đặt theo Wilhelm Röntgen, người tìm ra tia X"],
+Cn:["Cn-285 (khoảng 30 giây)","Nhân tạo","Hofmann và cộng sự, GSI, 1996","Chỉ dùng nghiên cứu","Đặt theo Nicolaus Copernicus"],
+Nh:["Nh-286 (khoảng 8 giây)","Nhân tạo","Nhóm RIKEN (Nhật Bản), 2004–2012","Chỉ dùng nghiên cứu","Nguyên tố đầu tiên do châu Á phát hiện; ‘Nihon’ nghĩa là Nhật Bản"],
+Fl:["Fl-289 (khoảng 2 giây)","Nhân tạo","Dubna (Oganessian), 1998","Chỉ dùng nghiên cứu","Đặt theo Phòng thí nghiệm Flerov"],
+Mc:["Mc-289 (khoảng 0,3 giây)","Nhân tạo","Dubna và Livermore, 2003","Chỉ dùng nghiên cứu","Đặt theo vùng Moskva (Nga)"],
+Lv:["Lv-293 (khoảng 60 mili giây)","Nhân tạo","Dubna và Livermore, 2000","Chỉ dùng nghiên cứu","Đặt theo Phòng thí nghiệm Lawrence Livermore"],
+Ts:["Ts-293 (khoảng 22 mili giây)","Nhân tạo","Dubna, Oak Ridge và Livermore, 2010","Chỉ dùng nghiên cứu","Đặt theo bang Tennessee (Mỹ)"],
+Og:["Og-294 (dưới 1 mili giây)","Nhân tạo","Dubna và Livermore, 2002–2006","Chỉ dùng nghiên cứu","Đặt theo Yuri Oganessian; chỉ tạo ra được vài nguyên tử"]
+};
+let activeElement=0;
+const grid=document.getElementById('grid');
+for(let z=1;z<=118;z++){const s=S[z-1],[r,c]=pos(z),d=document.createElement('div');
+ d.className='el '+cat(s);d.tabIndex=0;d.style.gridRow=r+1;d.style.gridColumn=c+1;d.style.animationDelay=(z*12)+'ms';
+ d.innerHTML=`<div class="z">${z}</div><div class="s">${s}</div><div class="n">${N[z-1]}</div><div class="m">${M[z-1]}</div>`;
+ d.onclick=()=>show(z);d.onkeydown=e=>{if(e.key=='Enter')show(z)};grid.appendChild(d)}
+[[6,'57–71','Lanthanides'],[7,'89–103','Actinides']].forEach(([r,t,n])=>{const d=document.createElement('div');d.className='ph';d.style.gridRow=r+1;d.style.gridColumn=4;d.innerHTML=t+'<br>'+n;grid.appendChild(d)});
+const GL={};[[1,'IA'],[2,'IIA'],[3,'IIIB'],[4,'IVB'],[5,'VB'],[6,'VIB'],[7,'VIIB'],[8,'VIIIB',3],[11,'IB'],[12,'IIB'],[13,'IIIA'],[14,'IVA'],[15,'VA'],[16,'VIA'],[17,'VIIA'],[18,'VIIIA']].forEach(([c,t,n=1])=>{for(let i=0;i<n;i++)GL[c+i]=t;const h=document.createElement('div');h.className='gh';h.style.gridRow=1;h.style.gridColumn=(c+1)+'/span '+n;h.textContent=n>1?'← '+t+' →':t;h.style.animationDelay=(c*40)+'ms';grid.appendChild(h)});
+// Nhãn chu kì nằm ở cột riêng bên trái, không đè lên nhóm 1.
+for(let r=1;r<=7;r++){
+ const h=document.createElement('div');
+ h.className='gh period-label';
+ h.style.gridRow=r+1;
+ h.style.gridColumn=1;
+ h.textContent='Chu kì '+r;
+ h.style.alignSelf='center';
+ h.style.borderBottom='none';
+ h.style.fontSize='12px';
+ h.style.whiteSpace='nowrap';
+ grid.appendChild(h);
+}
+/** @param {number[]} sh */
+function bohr(sh){let s='<svg viewBox="0 0 200 200" class="bohr"><circle cx="100" cy="100" r="13" fill="#ffd54a"/>';
+ sh.forEach((n,i)=>{const r=24+i*10.5;s+=`<circle cx="100" cy="100" r="${r}" fill="none" stroke="#8886" stroke-dasharray="2 3"/><g class="orb" style="animation-duration:${5+i*3}s;${i%2?'animation-direction:reverse':''}">`;
+ for(let k=0;k<n;k++){const a=6.2832*k/n;s+=`<circle cx="${(100+r*Math.cos(a)).toFixed(1)}" cy="${(100+r*Math.sin(a)).toFixed(1)}" r="2.6" fill="#3aa0ff"/>`}s+='</g>'});return s+'</svg>'}
+/** @param {number} z */
+function show(z){const s=S[z-1],cf=config(z,s),dt=D[s],k=cat(s),[r,cc]=pos(z),per=r==9?6:r==10?7:r;
+ const none='Dữ liệu chi tiết cho nguyên tố này đang được cập nhật. ';
+ const synth=z>92||z==43||z==61?'Nguyên tố này không có trong tự nhiên, chỉ được tổng hợp nhân tạo trong lò phản ứng hoặc máy gia tốc.':'';
+ const T=[['🧬','Đồng vị phổ biến & tỉ lệ',0],['🌍','Nguồn gốc',1],['🔭','Người tìm ra',2],['💡','Ứng dụng & lợi ích trong đời sống',3],['🧪','Tương tác hoá học thú vị',4]];
+ document.getElementById('box').innerHTML=`<button class="x" onclick="closeM()" aria-label="Đóng">✕</button>
+ <div class="top"><div class="big ${k}"><small>${z}</small><b>${s}</b><small>${N[z-1]}</small></div>${bohr(cf.sh)}
+ <div class="ti"><h2>${N[z-1]}</h2><span class="tag">${CAT[k]}</span><span class="tag">Chu kì ${per}</span><span class="tag">${r>=9?(r==9?'Họ lantan':'Họ actini'):'Nhóm '+GL[cc]}</span><span class="tag">Khối lượng ${M[z-1]}</span><br><span class="tag">Electron theo lớp: ${cf.sh.join(', ')}</span></div></div>
+ <div id="elementImage" class="element-image">🖼️ Đang tải ảnh mẫu của nguyên tố…</div>
+ <div class="cfg"><b>⚡ Cấu hình electron:</b> ${cf.txt}</div>
+ <div class="cards">${T.map(([e,t,i],j)=>`<div class="c" style="animation-delay:${j*80}ms"><h3>${e} ${t}</h3><p>${dt?dt[i].replace(/([A-Z][a-z]?)-(\d+)/g,'<sup>$2</sup>$1'):(i==1&&synth?synth:(i==0?none:'Đang cập nhật…'))}</p></div>`).join('')}</div>`;
+ activeElement=z;
+ document.getElementById('ov').classList.add('on');
+ loadElementImage(z)}
+async function loadElementImage(z){
+ const area=document.getElementById('elementImage');
+ if(!area)return;
+ const name=N[z-1];
+ const searchUrl='https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search='+encodeURIComponent(name+' element sample');
+ try{
+  const response=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(name));
+  if(!response.ok)throw new Error('Không tìm thấy ảnh');
+  const data=await response.json();
+  if(activeElement!==z)return;
+  const image=data.thumbnail&&data.thumbnail.source;
+  if(image){
+   area.innerHTML=`<img src="${image}" alt="Ảnh minh hoạ nguyên tố ${name}" loading="lazy"><small>Ảnh minh hoạ từ Wikipedia · <a href="${searchUrl}" target="_blank" rel="noopener">Xem thêm ảnh trên Wikimedia Commons</a></small>`;
+  }else{
+   area.innerHTML=`Chưa có ảnh đại diện cho nguyên tố này. <a href="${searchUrl}" target="_blank" rel="noopener">Tìm ảnh trên Wikimedia Commons</a>`;
+  }
+ }catch(error){
+  if(activeElement!==z)return;
+  area.innerHTML=`Không tải được ảnh (cần kết nối Internet). <a href="${searchUrl}" target="_blank" rel="noopener">Mở ảnh trên Wikimedia Commons</a>`;
+ }
+}
+function closeM(){document.getElementById('ov').classList.remove('on')}
+document.getElementById('ov').onclick=e=>{if(e.target.id=='ov')closeM()};
+document.addEventListener('keydown',e=>{if(e.key=='Escape')closeM()});
+</script>
+</body>
+</html>
